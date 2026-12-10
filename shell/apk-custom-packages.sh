@@ -12,6 +12,10 @@
 #CUSTOM_PACKAGES="$CUSTOM_PACKAGES bash quickfile luci-app-quickfile luci-i18n-quickfile-zh-cn"
 # 极光主题和配置 by github eamonxg
 CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-aurora luci-app-aurora-config luci-i18n-aurora-config-zh-cn"
+# MaoFan（猫点饭）主题与家庭网络仪表盘 by github huladabang
+#   25.12 官方无 apk 包，改用文件级集成（解包进 files/，详见 shell/maofan-packages.sh），
+#   所以这里不加入 PACKAGES，只设置开关。不想要就注释掉下一行。
+MAOFAN_FILES=1
 # 分区扩容 by sirpdboy 
 CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-app-partexp luci-i18n-partexp-zh-cn"
 # 流量监控 by timsaya

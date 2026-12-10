@@ -95,6 +95,14 @@ fi
 echo "$(date '+%Y-%m-%d %H:%M:%S') - Building image with the following packages:"
 echo "$PACKAGES"
 
+# 若开启 MaoFan（猫点饭）主题（apk 固件采用文件级集成）则解包三件套进 files/ 并集成 maofan-stun
+if [ "${MAOFAN_FILES:-0}" = "1" ]; then
+    echo "✅ 已开启 MaoFan 主题，正在以文件级方式集成三件套与 maofan-stun"
+    sh shell/maofan-packages.sh apk
+else
+    echo "⚪️ 未开启 MaoFan 主题"
+fi
+
 make image PROFILE=$PROFILE PACKAGES="$PACKAGES" FILES="/home/build/immortalwrt/files"
 
 if [ $? -ne 0 ]; then

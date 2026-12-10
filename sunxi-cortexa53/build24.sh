@@ -100,6 +100,14 @@ fi
 echo "$(date '+%Y-%m-%d %H:%M:%S') - Building image with the following packages:"
 echo "$PACKAGES"
 
+# 若选择 MaoFan（猫点饭）主题 则下载三件套 ipk 到本地仓库 packages/ 并集成 maofan-stun
+if echo "$PACKAGES" | grep -q "luci-theme-maofan"; then
+    echo "✅ 已选择 MaoFan 主题，正在集成三件套与 maofan-stun"
+    sh shell/maofan-packages.sh opkg
+else
+    echo "⚪️ 未选择 MaoFan 主题"
+fi
+
 make image PROFILE=$PROFILE PACKAGES="$PACKAGES" FILES="/home/build/immortalwrt/files" ROOTFS_PARTSIZE=$ROOTSIZE
 
 if [ $? -ne 0 ]; then

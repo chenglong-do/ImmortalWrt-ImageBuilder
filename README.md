@@ -66,6 +66,14 @@ https://github.com/wukongdaily/store
 https://www.youtube.com/watch?v=KN6AJYV1hBI <br>
 https://www.youtube.com/watch?v=7i6BQeitUtE
 
+## 集成 MaoFan（猫点饭）主题（默认已开启）
+本项目已内置 [MaoFan 猫点饭主题与家庭网络仪表盘](https://github.com/huladabang/luci-theme-maofan) 的集成，默认开启：
+- **24.10.x / 23.05.x（opkg）**：`shell/custom-packages.sh` 里的 maofan 三件套包名已打开，构建时会调用 `shell/maofan-packages.sh` 自动把 `maofan-data / luci-app-maofan / luci-theme-maofan` 下载到本地仓库 `packages/`。
+- **25.12.x（apk）**：官方没有 apk 包，改由 `shell/apk-custom-packages.sh` 的开关 `MAOFAN_FILES=1` 触发，脚本会把三件套解包合并进 `files/` 覆盖层（文件级集成）。
+- 两种方式都会按目标 CPU 架构下载零依赖的 `maofan-stun` 到 `/usr/libexec/maofan-stun`，并在固件首次启动时自动把 LuCI 主题切换为 Maofan。
+
+> **不想要 MaoFan 主题**：注释掉 `shell/custom-packages.sh` 里的 maofan 那一行 / `shell/apk-custom-packages.sh` 里的 `MAOFAN_FILES=1` 即可。若只想集成、不自动切换主题，可在构建时加环境变量 `MAOFAN_ACTIVATE=0`。更多参数见 `shell/maofan-packages.sh` 文件头注释。
+
 ## 旁路由的用户必读
 近期不少用户修改配置文件中的默认ip地址，误认为这个工作流可以直接设置旁路ip。这是巨大的误解，这样设置就乱套了。<br>
 旁路的逻辑应该是单网口模式。根据下面的固件属性可知。单网口默认采取`dhcp模式`，用户应当自行在上一级路由器查看给imm路由器分配的ip地址。
