@@ -16,6 +16,10 @@ CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-aurora luci-app-aurora-config luci-
 #   25.12 官方无 apk 包，改用文件级集成（解包进 files/，详见 shell/maofan-packages.sh），
 #   所以这里不加入 PACKAGES，只设置开关。不想要就注释掉下一行。
 MAOFAN_FILES=1
+# Honk（基于 eBPF 的透明代理）by github kenzok8  仅 25.12 稳定通道
+#   要求内核 6.12+ 且固件自带 BTF（ImmortalWrt 满足）。构建时由 shell/honk-packages.sh
+#   自动下载 honk 与 luci-app-honk 到 packages/ 并追加依赖。不想要就注释掉下一行（1=开 0=关）。
+HONK_ENABLE=1
 # 分区扩容 by sirpdboy 
 CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-app-partexp luci-i18n-partexp-zh-cn"
 # 流量监控 by timsaya

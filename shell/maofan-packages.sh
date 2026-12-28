@@ -48,7 +48,7 @@ case "$MODE" in
 		sed -n '2,32p' "$0"; exit 0
 		;;
 	*)
-		die "未知模式：$MODE（应为 opkg / apk / auto）"
+		die "未知模式：${MODE}（应为 opkg / apk / auto）"
 		;;
 esac
 

@@ -118,6 +118,19 @@ else
     echo "⚪️ 未开启 MaoFan 主题"
 fi
 
+# 集成 Honk（基于 eBPF 的透明代理，25.12 稳定通道 apk）
+if [ "${HONK_ENABLE:-0}" = "1" ]; then
+    HONK_PACKAGES="$(sh shell/honk-packages.sh apk)"
+    if [ -n "$HONK_PACKAGES" ]; then
+        echo "✅ 已集成 Honk：$HONK_PACKAGES"
+        PACKAGES="$PACKAGES $HONK_PACKAGES"
+    else
+        echo "⚠️ Honk 在当前架构/通道无可用安装包，已跳过"
+    fi
+else
+    echo "⚪️ 未启用 Honk"
+fi
+
 make image PROFILE="generic" PACKAGES="$PACKAGES" FILES="/home/build/immortalwrt/files" ROOTFS_PARTSIZE=$PROFILE
 
 if [ $? -ne 0 ]; then

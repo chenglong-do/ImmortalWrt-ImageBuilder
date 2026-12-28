@@ -29,5 +29,6 @@
 | luci-app-uninstall             | 高级卸载1.1.8 | [用于彻底卸载插件 点这里出处](https://www.bilibili.com/video/BV1dK1xBVEHF)                     |
 | luci-theme-aurora      | 极光主题 0.9                 | [eamonxg/luci-theme-aurora](https://github.com/eamonxg/luci-theme-aurora)                 |
 | luci-theme-maofan      | 猫点饭主题 + 家庭网络仪表盘（三件套，集成 maofan-stun） | [huladabang/luci-theme-maofan](https://github.com/huladabang/luci-theme-maofan)                 |
+| honk                   | eBPF 透明代理（honk 核心 + Doona 界面 + luci-app-honk 管理页，仅 25.12） | [kenzok8/openwrt-honk](https://github.com/kenzok8/openwrt-honk)                 |
 | luci-app-bandix      | Bandix流量监控 0.11                 | [timsaya/luci-app-bandix](https://github.com/timsaya/luci-app-bandix)                 |
 | luci-app-rtp2httpd      |  IPTV 流媒体转发服务器                 | [stackia/rtp2httpd](https://github.com/stackia/rtp2httpd)                 |                    |

@@ -74,6 +74,19 @@ https://www.youtube.com/watch?v=7i6BQeitUtE
 
 > **不想要 MaoFan 主题**：注释掉 `shell/custom-packages.sh` 里的 maofan 那一行 / `shell/apk-custom-packages.sh` 里的 `MAOFAN_FILES=1` 即可。若只想集成、不自动切换主题，可在构建时加环境变量 `MAOFAN_ACTIVATE=0`。更多参数见 `shell/maofan-packages.sh` 文件头注释。
 
+## 集成 Honk（eBPF 透明代理，仅 25.12）
+本项目已内置 [Honk](https://github.com/kenzok8/openwrt-honk)（honk 核心 + Doona 界面 + luci-app-honk 管理页）的集成，默认开启，**仅对 25.12 工作流生效**。
+
+安装要求（上游硬约束，务必满足）：
+- **内核 6.12+**，对应 OpenWrt / ImmortalWrt **25.12**。honk 稳定通道只提供 `.apk`；24.10 属于内核 6.6 实验通道（ipk，tag 形如 `linux66-*`），本项目未集成。
+- 目标架构需为 `x86_64` / `aarch64_cortex-a53` / `aarch64_cortex-a72` / `aarch64_cortex-a76` / `aarch64_generic`；其它 `aarch64_*` 会自动回退到 `aarch64_generic`，其余架构（如 32 位 arm、riscv64）自动跳过。
+- 固件必须自带 BTF：ImmortalWrt 内核已开 `CONFIG_KERNEL_DEBUG_INFO_BTF=y`，无需额外处理。
+- 依赖的 `kmod-sched-bpf`、`kmod-veth`、`kmod-nft-queue` 等随内核版本绑定，由官方源提供（本项目用的正是官方源）。
+
+构建时会调用 `shell/honk-packages.sh` 自动下载 `honk` 与 `luci-app-honk` 两个 apk 到 `packages/`，并把 `honk luci-app-honk v2ray-geoip v2ray-geosite` 追加进 `PACKAGES`（Geo 数据来自官方源）。装机后在 LuCI「服务 → Honk」初始化并启动。
+
+> **不想要 Honk**：注释掉 `shell/apk-custom-packages.sh` 里的 `HONK_ENABLE=1` 即可。可用环境变量 `HONK_VERSION=v2026.12.24.1` 固定版本（默认自动取最新正式版），`GH_PROXY` 指定下载加速站。更多说明见 `shell/honk-packages.sh` 文件头注释。
+
 ## 旁路由的用户必读
 近期不少用户修改配置文件中的默认ip地址，误认为这个工作流可以直接设置旁路ip。这是巨大的误解，这样设置就乱套了。<br>
 旁路的逻辑应该是单网口模式。根据下面的固件属性可知。单网口默认采取`dhcp模式`，用户应当自行在上一级路由器查看给imm路由器分配的ip地址。
