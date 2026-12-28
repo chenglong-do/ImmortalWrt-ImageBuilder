@@ -97,6 +97,40 @@ apk_ok() {
 	[ "$h" = "1f8b" ]
 }
 
+# 找一个可用的 apk 二进制（ImageBuilder 内置的在 staging_dir/host/bin）
+find_apk() {
+	for c in apk /sbin/apk /usr/bin/apk /usr/local/bin/apk staging_dir/host/bin/apk; do
+		if command -v "$c" >/dev/null 2>&1 && "$c" --version >/dev/null 2>&1; then
+			printf '%s' "$c"; return 0
+		fi
+	done
+	return 1
+}
+# 从 .apk 元数据读取 "name version"（apk adbdump）
+apk_name_version() {
+	A="$(find_apk)" || return 1
+	md="$("$A" --allow-untrusted adbdump "$1" 2>/dev/null)" || return 1
+	pn="$(printf '%s\n' "$md" | sed -n 's/^  name: //p' | head -n1 | tr -d '\r')"
+	pv="$(printf '%s\n' "$md" | sed -n 's/^  version: //p' | head -n1 | tr -d '\r')"
+	[ -n "$pn" ] && [ -n "$pv" ] || return 1
+	printf '%s %s' "$pn" "$pv"
+}
+# 计算放入 packages/ 的文件名：apk 取包按 "${name}-${version}.apk" 拼名，
+# 而 release 资产名带 "-<arch>" 后缀，必须改名否则报 INDEX_STALE。
+apk_target_name() { # <apk 文件> <cand 架构>
+	nv="$(apk_name_version "$1" || true)"
+	if [ -n "$nv" ]; then
+		printf '%s-%s.apk' "${nv% *}" "${nv##* }"
+		return 0
+	fi
+	b="$(basename "$1")"; b="${b%.apk}"
+	case "$b" in
+		*-x86_64)     b="${b%-x86_64}" ;;
+		*-aarch64_*)  b="${b%-aarch64_*}" ;;
+	esac
+	printf '%s.apk' "$b"
+}
+
 # ---------------------------------------------------------------- 目标架构
 detect_arch() {
 	a=""
@@ -177,7 +211,7 @@ from_json() { # <kind: honk|luci> <arch> -> url
 	fi
 }
 
-HONK_URL=""; LUCI_URL=""
+HONK_URL=""; LUCI_URL=""; USED_ARCH=""
 if [ -n "$JSON" ]; then
 	CANDS="$ARCH"
 	case "$ARCH" in
@@ -187,7 +221,7 @@ if [ -n "$JSON" ]; then
 		hu="$(from_json honk "$cand")"
 		[ -n "$hu" ] || continue
 		lu="$(from_json luci "$cand")"
-		HONK_URL="$hu"; LUCI_URL="$lu"
+		HONK_URL="$hu"; LUCI_URL="$lu"; USED_ARCH="$cand"
 		[ "$cand" != "$ARCH" ] && log "架构 ${ARCH} 无独立包，回退到 ${cand}。"
 		break
 	done
@@ -198,6 +232,7 @@ else
 	esac
 	HONK_URL="$REL_BASE/${DEFAULT_HONK_BASE}-${cand}.apk"
 	LUCI_URL="$REL_BASE/${DEFAULT_LUCI_BASE}-${cand}.apk"
+	USED_ARCH="$cand"
 fi
 
 if [ -z "$HONK_URL" ]; then
@@ -240,8 +275,12 @@ if command -v sha256sum >/dev/null 2>&1 && fetch_file "$REL_BASE/SHA256SUMS" "$T
 fi
 
 mkdir -p packages
-cp -f "$TMPD/$HONK_ASSET" "$TMPD/$LUCI_ASSET" packages/
-log "honk 与 luci-app-honk 已放入 packages/"
+# apk 取包按 "${name}-${version}.apk" 拼文件名，需把 release 资产名里的 "-<arch>" 去掉
+HONK_DEST="$(apk_target_name "$TMPD/$HONK_ASSET" "$USED_ARCH")"
+LUCI_DEST="$(apk_target_name "$TMPD/$LUCI_ASSET" "$USED_ARCH")"
+cp -f "$TMPD/$HONK_ASSET" "packages/$HONK_DEST"
+cp -f "$TMPD/$LUCI_ASSET" "packages/$LUCI_DEST"
+log "已放入 packages/：$HONK_DEST / $LUCI_DEST"
 
 # stdout: 追加进 PACKAGES 的包名（honk 会自动带上 kmod 等依赖，geo 数据来自官方源）
 printf 'honk luci-app-honk %s\n' "$GEO_PKGS"
