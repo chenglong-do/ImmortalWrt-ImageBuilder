@@ -128,6 +128,15 @@ else
     echo "⚪️ 未启用 Honk"
 fi
 
+# 管理地址由 workflow 通过 CUSTOM_ROUTER_IP 传入（优先于 custom 目录挂载），
+# 避免挂载未生效时开机脚本回退到 192.168.100.1
+if [ -n "${CUSTOM_ROUTER_IP:-}" ]; then
+    mkdir -p /home/build/immortalwrt/files/etc/config
+    printf '%s\n' "$CUSTOM_ROUTER_IP" > /home/build/immortalwrt/files/etc/config/custom_router_ip.txt
+fi
+echo "==> /etc/config/custom_router_ip.txt:"
+cat /home/build/immortalwrt/files/etc/config/custom_router_ip.txt 2>/dev/null || echo "(未设置，固件将使用默认 192.168.100.1)"
+
 make image PROFILE=$PROFILE PACKAGES="$PACKAGES" FILES="/home/build/immortalwrt/files" ROOTFS_PARTSIZE=$ROOTFS_PARTSIZE
 
 if [ $? -ne 0 ]; then

@@ -22,10 +22,12 @@ uci set network.lan.netmask='255.255.255.0'
 # 设置路由器管理后台地址
 IP_VALUE_FILE="/etc/config/custom_router_ip.txt"
 if [ -f "$IP_VALUE_FILE" ]; then
-    CUSTOM_IP=$(cat "$IP_VALUE_FILE")
-    # 设置路由器的管理后台地址
-    uci set network.lan.ipaddr=$CUSTOM_IP
-    echo "custom router ip is $CUSTOM_IP" >> $LOGFILE
+    CUSTOM_IP="$(tr -d '\r' < "$IP_VALUE_FILE" | awk '{$1=$1};1' | head -n1)"
+    if [ -n "$CUSTOM_IP" ]; then
+        # 设置路由器的管理后台地址
+        uci set network.lan.ipaddr="$CUSTOM_IP"
+        echo "custom router ip is $CUSTOM_IP" >> $LOGFILE
+    fi
 fi
 
 
