@@ -488,6 +488,15 @@ on:
           - smartrg_sr400ac
           - tenda_ac9
         default: glinet_gl-mt6000
+      luci_version:
+        description: "选择ImmortalWrt 25.12版本（25.12 为滚动分支）"
+        required: false
+        default: "25.12.2"
+        type: choice
+        options:
+          - 25.12.2
+          # 25.12 滚动分支（immortalwrt/imagebuilder:*-openwrt-25.12，不含小版本号）
+          - "25.12"
       custom_router_ip:
         description: "请设置路由器的管理地址 格式:192.168.x.1 或 10.x.x.1"
         required: true
@@ -566,6 +575,7 @@ jobs:
       - name: Build Wireless ImmortalWrt 25.12.x
         run: | 
           profile="${{ github.event.inputs.profile }}"
+          luci_version="${{ github.event.inputs.luci_version }}"
           echo "Building for profile: $profile"
           include_docker="${{ github.event.inputs.include_docker }}"
           # 默认平台
@@ -575,7 +585,7 @@ jobs:
           ipq807x_models=$(cat model/ipq807x.txt | tr '\n' '|')
           ipq807x_models=${ipq807x_models%|}
           if [[ "$profile" =~ ^($ipq807x_models)$ ]]; then
-              case_tag="qualcommax-ipq807x-openwrt-25.12.2"
+              case_tag="qualcommax-ipq807x-openwrt-${luci_version}"
               case_platform="qualcommax/ipq807x"
           fi
 
@@ -583,7 +593,7 @@ jobs:
           mt7621_models=$(cat model/mt7621.txt | tr '\n' '|')
           mt7621_models=${mt7621_models%|}
           if [[ "$profile" =~ ^($mt7621_models)$ ]]; then
-              case_tag="ramips-mt7621-openwrt-25.12.2"
+              case_tag="ramips-mt7621-openwrt-${luci_version}"
               case_platform="ramips/mt7621"
           fi
 
@@ -591,7 +601,7 @@ jobs:
           bcm53xx_models=$(cat model/bcm53xx.txt | tr '\n' '|')
           bcm53xx_models=${bcm53xx_models%|}
           if [[ "$profile" =~ ^($bcm53xx_models)$ ]]; then
-              case_tag="bcm53xx-generic-openwrt-25.12.2"
+              case_tag="bcm53xx-generic-openwrt-${luci_version}"
               case_platform="bcm53xx/generic"
           fi
 
@@ -599,7 +609,7 @@ jobs:
           case "$profile" in
               glinet_gl-b2200)
                   # 虽然它是高通ipq40xx平台 但由于都是gl机型 故放在一起 找起来方便
-                  tag=ipq40xx-generic-openwrt-25.12.2
+                  tag=ipq40xx-generic-openwrt-${luci_version}
                   echo "platform=ipq40xx/generic" >> $GITHUB_ENV
                   ;;
               glinet_gl-axt1800|glinet_gl-ax1800)
@@ -608,7 +618,7 @@ jobs:
                   echo "platform=qualcommax/ipq60xx" >> $GITHUB_ENV
                   ;;
               xiaomi_redmi-router-ax6s)
-                  tag=mediatek-mt7622-openwrt-25.12.2
+                  tag=mediatek-mt7622-openwrt-${luci_version}
                   echo "platform=mediatek/mt7622" >> $GITHUB_ENV
                   ;;
               # 下列机型目前没有25.12 因此采用23.05.4分支来构建
@@ -634,7 +644,7 @@ jobs:
                       echo "platform=$case_platform" >> $GITHUB_ENV
                   else
                       # 默认分支
-                      tag=mediatek-filogic-openwrt-25.12.2
+                      tag=mediatek-filogic-openwrt-${luci_version}
                   fi
                   ;;
             esac

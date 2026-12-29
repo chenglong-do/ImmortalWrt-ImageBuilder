@@ -28,6 +28,8 @@ on:
           - 25.12.0
           - 25.12.1
           - 25.12.2
+          # 25.12 滚动分支（immortalwrt/imagebuilder:*-openwrt-25.12，不含小版本号）
+          - "25.12"
       enable_store:
         description: "集成 store 商店"
         required: false
