@@ -66,13 +66,13 @@ https://github.com/wukongdaily/store
 https://www.youtube.com/watch?v=KN6AJYV1hBI <br>
 https://www.youtube.com/watch?v=7i6BQeitUtE
 
-## 集成 MaoFan（猫点饭）主题（默认已开启）
-本项目已内置 [MaoFan 猫点饭主题与家庭网络仪表盘](https://github.com/huladabang/luci-theme-maofan) 的集成，默认开启：
-- **24.10.x / 23.05.x（opkg）**：`shell/custom-packages.sh` 里的 maofan 三件套包名已打开，构建时会调用 `shell/maofan-packages.sh` 自动把 `maofan-data / luci-app-maofan / luci-theme-maofan` 下载到本地仓库 `packages/`。
-- **25.12.x（apk）**：官方没有 apk 包，改由 `shell/apk-custom-packages.sh` 的开关 `MAOFAN_FILES=1` 触发，脚本会把三件套解包合并进 `files/` 覆盖层（文件级集成）。
-- 两种方式都会按目标 CPU 架构下载零依赖的 `maofan-stun` 到 `/usr/libexec/maofan-stun`，并在固件首次启动时自动把 LuCI 主题切换为 Maofan。
+## 集成 MaoFan（猫点饭）主题（启动工作流时可选）
+本项目已内置 [MaoFan 猫点饭主题与家庭网络仪表盘](https://github.com/huladabang/luci-theme-maofan) 的集成，在所有工作流的「选择默认主题皮肤」(`luci_theme`) 中选中 **`MaoFan猫点饭主题`** 即启用：
+- **24.10.x / 23.05.x（opkg）**：选中后工作流会把 maofan 三件套包名加入 `shell/custom-packages.sh`，构建时调用 `shell/maofan-packages.sh` 自动把 `maofan-data / luci-app-maofan / luci-theme-maofan` 下载到本地仓库 `packages/`。
+- **25.12.x（apk）**：官方没有 apk 包，选中后工作流会打开 `shell/apk-custom-packages.sh` 的 `MAOFAN_FILES=1`，脚本把三件套解包合并进 `files/` 覆盖层（文件级集成）。
+- 两种方式都会按目标 CPU 架构下载零依赖的 `maofan-stun` 到 `/usr/libexec/maofan-stun`，并由 `99-theme.sh` 在首次启动时把 LuCI 主题设为 Maofan。
 
-> **不想要 MaoFan 主题**：注释掉 `shell/custom-packages.sh` 里的 maofan 那一行 / `shell/apk-custom-packages.sh` 里的 `MAOFAN_FILES=1` 即可。若只想集成、不自动切换主题，可在构建时加环境变量 `MAOFAN_ACTIVATE=0`。更多参数见 `shell/maofan-packages.sh` 文件头注释。
+> 默认主题为 `Carbon主题`，不选 MaoFan 时不会集成它。更多参数（如 `MAOFAN_ACTIVATE`、`MAOFAN_VERSION`、`MIRROR`）见 `shell/maofan-packages.sh` 文件头注释。
 
 ## 集成 Honk（eBPF 透明代理，仅 25.12）
 本项目已内置 [Honk](https://github.com/kenzok8/openwrt-honk)（honk 核心 + Doona 界面 + luci-app-honk 管理页）的集成，默认开启，**仅对 25.12 工作流生效**。

@@ -91,6 +91,16 @@ on:
         required: true
         default: 'wukongdaily'
 
+      luci_theme:
+        description: "选择默认主题皮肤"
+        required: false
+        default: "Carbon主题"
+        type: choice
+        options:
+          - 'Carbon主题'
+          - 'Argon主题'
+          - 'Aurora极光主题'
+          - 'MaoFan猫点饭主题'
 permissions:
   contents: write
 
@@ -117,6 +127,11 @@ jobs:
         if: ${{ github.event.inputs.skip_imagebuilder != 'true' }}
         run: |
           case "${{ github.event.inputs.luci_theme }}" in
+            "MaoFan猫点饭主题")
+              echo 'CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-maofan luci-app-maofan maofan-data"' >> shell/custom-packages.sh
+              echo 'MAOFAN_FILES=1' >> shell/apk-custom-packages.sh
+              BASE=/luci-static/maofan
+              ;;
             "Argon主题")
               echo 'CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-argon"' >> shell/custom-packages.sh
               BASE=/luci-static/argon

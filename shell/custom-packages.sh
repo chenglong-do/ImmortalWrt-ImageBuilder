@@ -20,8 +20,8 @@
 #CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-carbon"
 # MaoFan（猫点饭）主题与家庭网络仪表盘 by github huladabang
 #   官方仅提供 ipk（无 apk），这里加入包名后，build.sh 会调用 shell/maofan-packages.sh
-#   自动把三件套下载到 packages/，并按架构集成 maofan-stun。不想要就注释掉下一行。
-CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-maofan luci-app-maofan maofan-data"
+#   自动把三件套下载到 packages/，并按架构集成 maofan-stun。由工作流的 luci_theme 选择 MaoFan 时自动打开。
+#CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-maofan luci-app-maofan maofan-data"
 # 去广告adghome
 #CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-app-adguardhome"
 # 代理相关
