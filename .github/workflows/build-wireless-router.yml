@@ -492,7 +492,7 @@ on:
       luci_theme:
         description: "选择默认主题皮肤"
         required: false
-        default: "Carbon主题"
+        default: "MaoFan猫点饭主题"
         type: choice
         options:
           - 'Carbon主题'

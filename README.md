@@ -72,7 +72,7 @@ https://www.youtube.com/watch?v=7i6BQeitUtE
 - **25.12.x（apk）**：官方没有 apk 包，选中后工作流会打开 `shell/apk-custom-packages.sh` 的 `MAOFAN_FILES=1`，脚本把三件套解包合并进 `files/` 覆盖层（文件级集成）。
 - 两种方式都会按目标 CPU 架构下载零依赖的 `maofan-stun` 到 `/usr/libexec/maofan-stun`，并由 `99-theme.sh` 在首次启动时把 LuCI 主题设为 Maofan。
 
-> 默认主题为 `Carbon主题`，不选 MaoFan 时不会集成它。更多参数（如 `MAOFAN_ACTIVATE`、`MAOFAN_VERSION`、`MIRROR`）见 `shell/maofan-packages.sh` 文件头注释。
+> 默认主题为 `MaoFan猫点饭主题`，也可在工作流启动时改选 Carbon / Argon / Aurora；不选 MaoFan 时不会集成它。更多参数（如 `MAOFAN_ACTIVATE`、`MAOFAN_VERSION`、`MIRROR`）见 `shell/maofan-packages.sh` 文件头注释。
 
 ## 集成 Honk（eBPF 透明代理，仅 25.12）
 本项目已内置 [Honk](https://github.com/kenzok8/openwrt-honk)（honk 核心 + Doona 界面 + luci-app-honk 管理页）的集成，默认开启，**仅对 25.12 工作流生效**。
